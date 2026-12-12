@@ -1,0 +1,14 @@
+{
+  "name": "tutor-inteligente-fisicoquimica",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generador de guias Word para el Tutor Inteligente de Fisicoquimica",
+  "main": "plantilla_build_docx.js",
+  "scripts": {
+    "start": "node plantilla_build_docx.js"
+  },
+  "dependencies": {
+    "docx": "^9.5.1",
+    "express": "^5.1.0"
+  }
+}
