@@ -527,7 +527,9 @@ require("@google/genai");
 const app = express();
 app.use(express.json({ limit: "2mb" }));
 const PORT = process.env.PORT || 3000;
-
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY
+});
 app.get("/", (_req, res) => {
   res.json({
     estado: "activo",
