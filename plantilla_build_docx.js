@@ -522,6 +522,8 @@ const doc = new Document({
 
 // ---------- servidor web: entrega la guía como archivo Word ----------
 const express = require("express");
+const { GoogleGenAI } = 
+require("@google/genai");
 const app = express();
 app.use(express.json({ limit: "2mb" }));
 const PORT = process.env.PORT || 3000;
