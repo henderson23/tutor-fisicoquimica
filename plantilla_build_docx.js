@@ -690,11 +690,10 @@ app.post("/generar-con-gemini", async (req, res) => {
     console.error("Error en Gemini:", error);
 
     res.status(500).json({
-      error: "Error al generar el documento con Gemini."
-    });
+  error: "Error al generar el documento con Gemini."
+});
   }
 });
-
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Tutor Fisicoquímica API activo en el puerto ${PORT}`);
 });
