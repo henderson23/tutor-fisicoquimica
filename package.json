@@ -1,3 +1,4 @@
+
 {
   "name": "tutor-inteligente-fisicoquimica",
   "version": "1.0.0",
@@ -8,6 +9,7 @@
     "start": "node plantilla_build_docx.js"
   },
   "dependencies": {
+    "@google/genai": "^1.0.0",
     "docx": "^9.5.1",
     "express": "^5.1.0"
   }
