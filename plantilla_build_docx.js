@@ -522,9 +522,11 @@ const doc = new Document({
 
 // ---------- servidor web: entrega la guía como archivo Word ----------
 const express = require("express");
+const cors = require("cors");
 const { GoogleGenAI } = 
 require("@google/genai");
 const app = express();
+app.use(cors());
 app.use(express.json({ limit: "2mb" }));
 const PORT = process.env.PORT || 3000;
 const ai = new GoogleGenAI({
