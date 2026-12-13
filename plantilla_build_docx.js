@@ -593,6 +593,106 @@ app.post("/generar-documento", async (req, res) => {
   }
 });
 
+app.post("/generar-con-gemini", async (req, res) => {
+  try {
+    const token = req.headers.authorization;
+
+    if (
+      !process.env.TUTOR_ACCESS_TOKEN ||
+      token !== `Bearer ${process.env.TUTOR_ACCESS_TOKEN}`
+    ) {
+      return res.status(401).json({
+        error: "Acceso no autorizado."
+      });
+    }
+
+    const titulo = String(
+      req.body?.titulo || "Material de Fisicoquímica"
+    ).slice(0, 180);
+
+    const solicitud = req.body?.solicitud;
+
+    if (
+      typeof solicitud !== "string" ||
+      !solicitud.trim()
+    ) {
+      return res.status(400).json({
+        error: "Debes indicar qué documento deseas generar."
+      });
+    }
+
+    if (solicitud.length > 12000) {
+      return res.status(413).json({
+        error: "La solicitud supera el límite permitido."
+      });
+    }
+
+    const respuesta = await ai.models.generateContent({
+      model: "gemini-3.8-flash",
+      contents: solicitud,
+      config: {
+        systemInstruction:
+          "Eres un tutor universitario experto en Fisicoquímica para Ingeniería Química. Elabora materiales académicos rigurosos y didácticos. Explica conceptos, ecuaciones, unidades y procedimientos paso a paso. No inventes datos ni referencias. Organiza la respuesta con títulos Markdown y listas.",
+        temperature: 0.3
+      }
+    });
+
+    const contenido = respuesta.text;
+
+    if (!contenido || !contenido.trim()) {
+      return res.status(502).json({
+        error: "Gemini no devolvió contenido."
+      });
+    }
+
+    const respuestaWord = await fetch(
+      `http://127.0.0.1:${PORT}/generar-documento`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          titulo,
+          contenido
+        })
+      }
+    );
+
+    if (!respuestaWord.ok) {
+      const error = await respuestaWord.text();
+      console.error("Error al crear Word:", error);
+
+      return res.status(500).json({
+        error: "No se pudo crear el documento Word."
+      });
+    }
+
+    const archivo = Buffer.from(
+      await respuestaWord.arrayBuffer()
+    );
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    );
+
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="Material_Fisicoquimica.docx"'
+    );
+
+    res.send(archivo);
+
+  } catch (error) {
+    console.error("Error en Gemini:", error);
+
+    res.status(500).json({
+      error: "Error al generar el documento con Gemini."
+    });
+  }
+});
+
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Tutor Fisicoquímica API activo en el puerto ${PORT}`);
 });
